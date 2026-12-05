@@ -1,7 +1,7 @@
 // Local, rule-based Cantonese companionship. No network calls or persisted chat text.
 const choice = (label, intent = label, target = null) => ({ label, intent, target });
 const BASE = [choice("今日有啲攰", "tired"), choice("想搵人傾吓", "company"), choice("講啲開心嘢", "happy"), choice("好呀，一齊做操", "exercise")];
-const MORE = [choice("再傾一陣", "company"), choice("講個港仔小故事", "story"), choice("今日要注意啲咩", "safety"), choice("想玩一陣", "play")];
+const MORE = [choice("再傾一陣", "company"), choice("講個港仔小故事", "story"), choice("今日要注意啲咩", "safety"), choice("想玩陣健腦遊戲", "", "mahjong")];
 
 export function getHomeGreeting(completed = 0, hour = new Date().getHours()) {
   const time = hour < 6 ? "夜喇，唔使急住做嘢。" : hour < 12 ? "早晨呀，老友記。" : hour < 18 ? "午安呀，老友記。" : "晚安呀，老友記。";
@@ -127,7 +127,7 @@ export function createCompanion({ thread, choices, prompt, form, input, replay, 
         deliver("今日記住：坐穩、量力而為，同埋唔舒服即刻停。唔使追求同示範一模一樣，舒服先緊要。\n做完休息下，適量飲水；如果醫護有其他指示，就跟返佢哋講嘅。", [choice("一齊做坐式操", "", "safety"), choice("我今日有啲攰", "tired"), choice("想玩一陣", "play"), choice("再傾兩句", "company")]);
         break;
       case "play":
-        deliver("好呀，玩一陣，開心就夠。麻雀配對冇限時；貪死蛇可以隨時暫停。\n你想揭吓牌，定係帶條蛇仔轉個彎？", [choice("開枱，麻雀配對", "", "mahjong"), choice("玩貪死蛇", "", "snake"), choice("睇吓熊貓卡", "", "cards"), choice("唔玩，傾兩句", "company")]);
+        deliver("好呀，玩陣健腦配對。每一關有字、水果、地標或者圖畫，揭開兩張一樣嘅，幫你記低。冇限時。", [choice("開始健腦配對", "", "mahjong"), choice("唔玩，傾兩句", "company")]);
         break;
       case "quiet":
       case "rest":

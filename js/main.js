@@ -2,7 +2,7 @@ import { CARE, EXERCISES, PHASES, PRAISES } from "./content.js";
 import { createCompanion, getHomeGreeting } from "./companion.js";
 import { CARDS, cardFaces } from "./cards.js";
 import { chime } from "./chime.js";
-import { createMahjong, createSnake } from "./games.js";
+import { createMahjong } from "./games.js";
 import { clearStickLive, drawStickLive, mountAvatar, mountPanda, mountStick, pausePanda, releasePanda, startPhase } from "./panda.js";
 import { UPPER_LINKS, LM, createRepTracker, createSmoother } from "./pose.js";
 import { isSpeechEnabled, loadVoices, setSpeechEnabled, speak, stopSpeak, voiceLabel } from "./speech.js";
@@ -39,7 +39,6 @@ let care = null;
 let resetArmed = false;
 let camGen = 0;
 let mahjong = null;
-let snakeGame = null;
 let companion = null;
 let careReturnFocus = null;
 
@@ -152,7 +151,6 @@ async function loadPoseLandmarker() {
 
 function showView(name) {
   if (currentView === "exercise" && name !== "exercise") teardownExercise();
-  if (currentView === "snake" && name !== "snake") snakeGame?.stop();
   if (currentView !== name) stopSpeak();
   currentView = name;
   document.querySelectorAll(".view").forEach((view) => {
@@ -729,10 +727,9 @@ function init() {
   mahjong = createMahjong($("mahjongGrid"), $("mahjongStatus"), say);
   $("mjReset").addEventListener("click", () => {
     mahjong.reset();
-    say("新一局開始，慢慢配對啦。");
+    say("呢關再嚟一次，慢慢記。");
   });
-  snakeGame = createSnake($("snakeCanvas"), $("snakeStatus"), $("snakeStart"), say);
-  $("snakePause").addEventListener("click", () => snakeGame.togglePause());
+  $("mjNext").addEventListener("click", () => mahjong.next());
   companion = createCompanion({
     thread: $("chatThread"), choices: $("chatChoices"), prompt: $("chatPrompt"),
     form: $("chatForm"), input: $("chatInput"), replay: $("chatReplay"),
