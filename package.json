@@ -1,0 +1,13 @@
+{
+  "name": "silvermate-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SilverMate AI 伴老智行 — 港仔熊貓・香港長者粵語坐式運動陪伴系統",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.js",
+    "build": "node scripts/build.js",
+    "preview": "node scripts/serve.js dist",
+    "test": "node tests/pose.test.mjs"
+  }
+}
