@@ -3,195 +3,106 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#F3E6D2">
+  <meta name="theme-color" content="#f5f5f0">
   <title>伴老智行 SilverMate AI｜港仔熊貓</title>
-  <meta name="description" content="港仔熊貓陪香港長者做粵語坐式運動。畫面只留喺呢部機。">
+  <meta name="description" content="有港仔陪住，慢慢郁、慢慢傾。香港長者粵語坐式運動與陪伴，鏡頭畫面只喺本機處理。">
   <link rel="stylesheet" href="./css/styles.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='36' rx='22' ry='20' fill='%23F4EFE6' stroke='%231C1915' stroke-width='3'/%3E%3E%3Ccircle cx='18' cy='16' r='8' fill='%231B1B1B'/%3E%3Ccircle cx='46' cy='16' r='8' fill='%231B1B1B'/%3E%3Ccircle cx='24' cy='34' r='6' fill='%231B1B1B'/%3E%3Ccircle cx='40' cy='34' r='6' fill='%231B1B1B'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="./public/panda-face.png">
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">跳去主要內容</a>
   <p id="fileWarn" class="file-warn" hidden>直接開檔案時，部分瀏覽器會擋住程式。請行 npm run dev，或者上傳去 GitHub Pages 再開。</p>
   <header class="site-header">
-    <div class="brand">
-      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-        <ellipse cx="32" cy="36" rx="22" ry="20" fill="#F4EFE6" stroke="#1C1915" stroke-width="3"/>
-        <circle cx="18" cy="16" r="8" fill="#1B1B1B"/>
-        <circle cx="46" cy="16" r="8" fill="#1B1B1B"/>
-        <ellipse cx="24" cy="34" rx="7" ry="8" fill="#1B1B1B"/>
-        <ellipse cx="40" cy="34" rx="7" ry="8" fill="#1B1B1B"/>
-        <circle cx="25" cy="34" r="2.4" fill="#fff"/>
-        <circle cx="39" cy="34" r="2.4" fill="#fff"/>
-      </svg>
-      <div>
-        <p class="brand-kicker">SilverMate AI</p>
-        <h1>伴老智行</h1>
-        <p class="brand-sub">港仔熊貓・香港長者粵語坐式運動</p>
+    <div class="header-inner">
+      <button class="brand" type="button" data-go="home" aria-label="伴老智行，返回主頁">
+        <img class="brand-mark" src="./public/panda-face.png" alt="">
+        <span class="brand-copy"><span class="brand-title">伴老智行<span class="brand-kicker">SilverMate AI</span></span><span class="brand-sub">有港仔陪住，慢慢嚟。</span></span>
+      </button>
+      <nav class="top-nav" aria-label="主要導覽">
+        <button type="button" data-go="home" aria-current="page">主頁</button>
+        <button type="button" data-go="safety">坐式操</button>
+        <button type="button" data-go="chat">傾兩句</button>
+        <button type="button" data-go="cards">圖鑑</button>
+      </nav>
+      <div class="access-tools" aria-label="閱讀同語音設定">
+        <button id="fontToggle" class="tool-btn" type="button" aria-pressed="false"><span aria-hidden="true">Aa</span><span id="fontLabel">加大字</span></button>
+        <button id="voiceToggle" class="tool-btn" type="button" aria-pressed="true"><span data-icon="sound"></span><span id="voiceLabel">語音開</span></button>
       </div>
     </div>
   </header>
-  <div class="ribbon" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <main>
-    <section class="view is-active" data-view="home" id="view-home">
-      <div class="panel home-panel">
-        <div id="homePanda" class="panda-wrap"></div>
-        <button id="greetBtn" class="bubble" type="button">
-          <span id="greetText">老友記，我係港仔熊貓。今日我哋坐定定，慢慢郁下膊頭同雙手，好輕鬆㗎。</span>
-          <span class="bubble-hint">撳一下聽港仔講</span>
-        </button>
-        <div class="stack">
-          <button class="btn btn-primary btn-xl" type="button" data-go="safety">一齊做坐式操</button>
-          <button class="btn btn-secondary" type="button" data-go="chat">同港仔傾兩句</button>
-          <button class="btn btn-secondary" type="button" data-go="cards">熊貓圖鑑</button>
+  <main id="mainContent" tabindex="-1">
+    <section class="view is-active" data-view="home" id="view-home" aria-label="主頁">
+      <div class="welcome-line"><p id="timeGreeting">老友記，你好呀。</p><span class="small-label">香港粵語 · 你嘅日常好拍檔</span></div>
+      <section class="panel home-panel">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="status-dot"></span>今日，留返啲時間俾自己</span>
+          <h1 class="hero-title">有人陪住，<br><span>日日都好啲。</span></h1>
+          <p class="hero-description">郁一郁膊頭，傾一傾近況。<br>唔使趕，港仔同你慢慢嚟。</p>
+          <button id="greetBtn" class="bubble" type="button"><span id="greetText">老友記，我係港仔。今日想郁下，定係坐低傾兩句？你話事。</span><span class="bubble-hint"><span data-icon="sound"></span>撳一下，聽港仔講</span></button>
+          <div class="hero-actions"><button class="btn btn-primary btn-xl" type="button" data-go="safety"><span data-icon="activity"></span>一齊做坐式操<span data-icon="arrow"></span></button><button class="btn btn-secondary" type="button" data-go="chat"><span data-icon="chat"></span>同港仔傾兩句</button></div>
+          <p class="hero-footnote"><span data-icon="shield"></span>唔使登入 · 鏡頭預設唔會開</p>
         </div>
-        <p id="todayLine" class="status-line">今日未開始，撳下面一齊做啦。</p>
-        <p id="homeCards" class="status-line">已解鎖圖鑑 0 / 4 張</p>
+        <div class="hero-art"><div class="panda-halo" aria-hidden="true"></div><div id="homePanda" class="panda-wrap"></div><span class="panda-name">港仔熊貓 <span>你嘅粵語好拍檔</span></span><span class="float-note">慢慢嚟，我陪你。</span></div>
+      </section>
+      <div class="today-summary" aria-label="練習同圖鑑紀錄"><div><span class="summary-icon" data-icon="activity"></span><div><span class="small-label">今日嘅小進步</span><p id="todayLine" class="status-line">未開始都唔緊要，準備好先嚟。</p></div></div><div><span class="summary-icon" data-icon="cards"></span><div><span class="small-label">屬於你嘅收藏</span><p id="homeCards" class="status-line">已解鎖圖鑑 0 / 4 張</p></div></div></div>
+      <div class="section-heading"><div><span class="eyebrow">開心嘅事，可以好簡單</span><h2>今日想做啲咩？</h2></div><p>揀你鍾意嘅，唔使趕。</p></div>
+      <div class="feature-grid">
+        <button class="feature-card collection-feature" type="button" data-go="cards"><span class="feature-top"><span class="feature-icon" data-icon="cards"></span><span data-icon="arrow"></span></span><span class="feature-title">熊貓圖鑑</span><span class="feature-description">每一式，都有一份小紀念。</span><span class="feature-art"><img src="./public/cards/card3.png" alt="港仔喺茶餐廳歎茶" loading="lazy"></span><span class="feature-link">睇吓我嘅收藏</span></button>
+        <button class="feature-card" type="button" data-go="mahjong"><span class="feature-top"><span class="feature-icon" data-icon="tile"></span><span data-icon="arrow"></span></span><span class="feature-title">麻雀配對</span><span class="feature-description">揭吓牌，配成一對。慢慢玩。</span><span class="mahjong-preview" aria-hidden="true"><i>中</i><i>發</i><i>中</i></span><span class="feature-link">開枱玩一陣</span></button>
+        <button class="feature-card snake-feature" type="button" data-go="snake"><span class="feature-top"><span class="feature-icon" data-icon="game"></span><span data-icon="arrow"></span></span><span class="feature-title">貪死蛇</span><span class="feature-description">轉個彎，食一口。輕鬆小遊戲。</span><span class="snake-preview" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span><span class="feature-link">同港仔玩一局</span></button>
       </div>
-
-      <section class="panel" aria-labelledby="careHeading">
-        <h2 id="careHeading">定時關懷</h2>
-        <p>揀一個提醒。到點我會用大字同粵語叫你。</p>
-        <div class="stack">
-          <button class="btn btn-accent" type="button" data-care="water">提我飲水（30 分鐘）</button>
-          <button class="btn btn-accent" type="button" data-care="move">起身郁下（45 分鐘）</button>
-          <button class="btn btn-secondary" type="button" data-care="demo">即刻試聽（10 秒 Demo）</button>
-        </div>
-        <div id="careStatus" class="care-status" hidden>
-          <p>而家倒數緊：<strong id="careName">飲暖水</strong></p>
-          <p id="careClock" class="clock">00:00</p>
-          <button id="careCancel" class="btn btn-secondary" type="button">取消提醒</button>
-        </div>
+      <section class="panel care-panel" aria-labelledby="careHeading">
+        <div class="section-heading"><div><span class="eyebrow">小小提醒，大大關心</span><h2 id="careHeading">日常，照顧好自己。</h2></div><span class="care-heading-icon" data-icon="bell"></span></div>
+        <p>飲啖水、休息下。到點港仔會用大字提醒你；語音開咗，就會讀俾你聽。</p>
+        <div class="care-options"><button class="btn btn-secondary" type="button" data-care="water"><span data-icon="water"></span><span>提我飲水<small>30 分鐘後</small></span></button><button class="btn btn-secondary" type="button" data-care="move"><span data-icon="activity"></span><span>提我郁下<small>45 分鐘後</small></span></button><button class="btn btn-secondary" type="button" data-care="demo"><span data-icon="sound"></span><span>試聽提醒<small>10 秒示範</small></span></button></div>
+        <div id="careStatus" class="care-status" hidden><div><p>而家倒數緊：<strong id="careName">飲暖水</strong></p><p id="careClock" class="clock">00:00</p></div><button id="careCancel" class="btn btn-secondary" type="button">取消提醒</button></div>
+        <p class="helper-text">記住保持網頁開住。鎖屏或關閉網頁，提醒可能會延遲或停止；新提醒會取代上一個。</p>
       </section>
     </section>
 
-    <section class="view" data-view="chat" id="view-chat">
-      <div class="panel">
-        <button class="btn btn-secondary" type="button" data-go="home">返回主頁</button>
-        <h2>同港仔傾兩句</h2>
-        <p id="chatReply" class="bubble static-bubble">你想同我講咩？撳下面其中一句，我讀俾你聽。</p>
-        <div class="stack">
-          <button class="btn btn-primary" type="button" data-chat="0">好呀，一齊做操</button>
-          <button class="btn btn-primary" type="button" data-chat="1">今日有啲攰</button>
-          <button class="btn btn-primary" type="button" data-chat="2">講啲開心嘢</button>
-          <button class="btn btn-primary" type="button" data-chat="3">今日要注意啲咩</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="view" data-view="safety" id="view-safety">
-      <div class="panel">
-        <button class="btn btn-secondary" type="button" data-go="home">返回主頁</button>
-        <h2>做之前，先睇睇呢幾句</h2>
-        <ul class="safety-list">
-          <li>用一張穩固、冇轆嘅凳，雙腳踏實地面，坐穩先開始。</li>
-          <li>量力而為，做到幾多得幾多，唔使同人比。</li>
-          <li>如果暈、痛或者唔舒服，即刻停低休息。</li>
-          <li>做完記得飲足夠開水。</li>
-        </ul>
-        <p>呢套動作只係日常舒展參考，並非醫療建議。動作靈感來自香港耆康老人福利會「耆康齡活運動—坐式運動」，我哋只做上半身，坐住就做到。</p>
-        <button id="btnBegin" class="btn btn-primary btn-xl" type="button">我明白，開始啦</button>
-      </div>
-    </section>
-
-    <section class="view" data-view="exercise" id="view-exercise">
-      <div class="exercise-top">
-        <button id="btnBackExercise" class="btn btn-secondary" type="button">返回主頁</button>
-        <p id="exStep" class="status-line">第 1 / 4 式</p>
-      </div>
-      <ol id="stepList" class="steps">
-        <li>畫圈</li>
-        <li>屈曲</li>
-        <li>上舉</li>
-        <li>深呼吸</li>
-      </ol>
-      <div class="exercise-grid">
-        <section class="panel coach-panel">
-          <h2 id="exTitle">熱身：雙手畫大圈</h2>
-          <div id="coachPanda" class="panda-wrap panda-wrap-sm"></div>
-          <p id="exCue" class="cue">慢慢舉高雙手，向外畫個大圈，記得吸氣呼氣呀！</p>
-          <p id="exPhase" class="phase" aria-live="polite">坐穩先，準備畫大圈</p>
-          <p id="repCount" class="rep-count">完成 0 / 3 次</p>
-          <div class="bar" aria-hidden="true"><span id="repBar"></span></div>
-          <div id="repDots" class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="stack">
-            <button id="btnRep" class="btn btn-primary btn-xl" type="button">我做完一次</button>
-            <button id="btnReplay" class="btn btn-secondary" type="button">再聽一次口令</button>
-          </div>
-        </section>
-        <section class="panel stage-panel">
-          <p class="privacy">畫面只留喺呢部機，唔會上傳亦唔會影相</p>
-          <div id="followBoard" class="follow-board">
-            <p class="follow-kicker">唔開鏡頭都做到</p>
-            <p id="phaseBig" class="phase-big">坐穩先，準備畫大圈</p>
-            <p>跟住左邊港仔做。做到一次，可以撳「我做完一次」。純跟做都會跟節奏自己計次。</p>
-          </div>
-          <div id="cameraBoard" class="camera-board" hidden>
-            <div class="canvas-wrap">
-              <canvas id="poseCanvas" width="640" height="480"></canvas>
-              <video id="cam" class="camera-source" playsinline muted></video>
-            </div>
-            <p id="formHint" class="hint">坐正，上半身入到畫面就得，雙腳被凳遮住都冇問題。</p>
-          </div>
-          <div class="stack">
-            <button id="btnCamera" class="btn btn-primary" type="button">一鍵開啟本地鏡頭</button>
-            <button id="btnFollow" class="btn btn-secondary is-on" type="button">唔開鏡頭純跟做</button>
-            <button id="btnMirror" class="btn btn-secondary" type="button" hidden>顯示鏡像畫面</button>
-          </div>
-          <p class="hint">撳一下先會問你借鏡頭。唔撳就唔會開。只睇上半身：膊頭、手肘、手腕同頭。角度容許寬鬆啲，避免做得辛苦。</p>
+    <section class="view" data-view="chat" id="view-chat" aria-labelledby="chatHeading">
+      <button class="btn back-btn" type="button" data-go="home"><span data-icon="back"></span>返回主頁</button>
+      <div class="page-heading"><span class="eyebrow">唔使諗點講，慢慢嚟</span><h1 id="chatHeading">同港仔，傾兩句。</h1><p>開心、攰，定係想有人聽你講？呢度留個位俾你。</p><p class="helper-text">本機短句陪伴，唔係真人或醫護。對話唔會傳出去，重新整理就會清空。</p></div>
+      <div class="chat-layout">
+        <aside class="panel companion-profile"><div class="profile-halo"><img src="./public/panda-coach.png" alt="笑住陪你嘅港仔熊貓"></div><h2>港仔</h2><p>你嘅粵語好拍檔</p><span class="profile-badge"><span class="status-dot"></span>唔使急住答</span><div class="profile-note"><span data-icon="shield"></span><p>呢度係本機短句陪伴，唔係真人或醫護。對話只留喺今次頁面，唔會傳出去；重新整理就會清空。</p></div></aside>
+        <section class="panel conversation-panel" aria-label="同港仔嘅對話">
+          <div class="conversation-header"><div><img src="./public/panda-face.png" alt=""><span>港仔陪你<span id="chatPresence" class="small-label">揀一句，或者寫低你想講嘅嘢</span></span></div><button id="chatReplay" class="tool-btn" type="button"><span data-icon="sound"></span>再聽一次</button></div>
+          <div id="chatThread" class="chat-thread" role="log" aria-label="對話紀錄" aria-live="polite" aria-relevant="additions"></div>
+          <div class="suggestion-area"><p id="chatPrompt" class="small-label">你而家想講啲咩？</p><div id="chatChoices" class="chat-choices"></div></div>
+          <form id="chatForm" class="chat-compose"><label class="sr-only" for="chatInput">想同港仔講嘅嘢</label><input id="chatInput" type="text" maxlength="240" autocomplete="off" placeholder="寫低你想講嘅嘢…"><button id="chatSend" class="btn btn-primary" type="submit"><span data-icon="arrow"></span><span>講俾港仔聽</span></button></form>
+          <p class="helper-text">唔想打字？上面嘅大掣一撳就得。港仔只識部分日常話題，未必每句都明白。</p>
         </section>
       </div>
     </section>
 
-    <section class="view" data-view="celebrate" id="view-celebrate">
-      <div class="panel celebrate">
-        <div id="cheerPanda" class="panda-wrap"></div>
-        <h2>你今日好叻呀！</h2>
-        <p id="celebrateText" class="bubble static-bubble">四式都做完喇，記得飲返杯暖水。</p>
-        <div class="stack">
-          <button class="btn btn-primary btn-xl" type="button" data-go="cards">去睇熊貓圖鑑</button>
-          <button class="btn btn-secondary" type="button" data-go="home">返回主頁</button>
-        </div>
-      </div>
+    <section class="view" data-view="safety" id="view-safety" aria-labelledby="safetyHeading">
+      <button class="btn back-btn" type="button" data-go="home"><span data-icon="back"></span>返回主頁</button>
+      <div class="page-heading"><span class="eyebrow">舒服同安全，永遠擺第一</span><h1 id="safetyHeading">坐穩先，慢慢開始。</h1><p>四個上半身動作，每式三次。唔開鏡頭，都可以跟住港仔做。</p></div>
+      <div class="panel safety-panel"><ul class="safety-list"><li><span data-icon="chair"></span><div><h2>揀張穩固嘅凳</h2><p>用冇轆嘅凳，雙腳踏實地面，坐穩先開始。</p></div></li><li><span data-icon="heart"></span><div><h2>照自己嘅步伐</h2><p>做到幾多得幾多，唔使同人比，唔使勉強。</p></div></li><li><span data-icon="pause"></span><div><h2>唔舒服，即刻停</h2><p>如果暈、痛或者唔舒服，即刻停低，搵身邊人幫手。</p></div></li><li><span data-icon="water"></span><div><h2>做完飲啖水</h2><p>適量補充水分；如果醫護有飲水指示，就跟返佢哋講嘅。</p></div></li></ul><div class="note-card">只供日常舒展參考，並非醫療建議。動作靈感來自香港耆康老人福利會「耆康齡活運動—坐式運動」，呢度只做上半身。</div><button id="btnBegin" class="btn btn-primary btn-xl" type="button">我明白，開始啦<span data-icon="arrow"></span></button></div>
     </section>
 
-    <section class="view" data-view="cards" id="view-cards">
-      <div class="panel">
-        <button class="btn btn-secondary" type="button" data-go="home">返回主頁</button>
-        <h2>熊貓圖鑑</h2>
-        <p id="cardCount">已解鎖 0 / 4 張</p>
-        <p>每完成一式解鎖一張卡。第四張要做齊四式，先會變成金邊大合照。撳一下已經解鎖嘅卡，就會翻轉睇貼士。</p>
-        <div id="cardGrid" class="card-grid"></div>
-        <div class="stack">
-          <button id="btnDemoUnlock" class="btn btn-accent" type="button">一鍵體驗解鎖示範</button>
-          <button id="btnReset" class="btn btn-secondary" type="button">清空圖鑑紀錄</button>
-        </div>
-      </div>
+    <section class="view" data-view="exercise" id="view-exercise" aria-label="坐式運動">
+      <div class="exercise-top"><button id="btnBackExercise" class="btn back-btn" type="button"><span data-icon="back"></span>返回主頁</button><span class="exercise-caption">你嘅步伐，港仔陪住。</span><p id="exStep" class="status-line">第 1 / 4 式</p></div>
+      <ol id="stepList" class="steps" aria-label="四式練習進度"><li><span>01</span>畫圈</li><li><span>02</span>屈曲</li><li><span>03</span>上舉</li><li><span>04</span>深呼吸</li></ol>
+      <div class="exercise-grid"><section class="panel coach-panel"><div class="panel-label"><span class="eyebrow">港仔示範</span><span class="small-label">坐住做 · 慢慢嚟</span></div><h2 id="exTitle">熱身：雙手畫大圈</h2><div class="coach-stage"><div id="coachPanda" class="avatar-wrap panda-wrap-sm"><canvas id="coachAvatar" width="360" height="360" aria-label="港仔熊貓在做動作示範"></canvas></div></div><p id="exCue" class="cue">慢慢舉高雙手，向外畫個大圈，記得吸氣呼氣呀！</p><p id="exPhase" class="phase" aria-live="polite">坐穩先，準備畫大圈</p><div class="rep-summary"><p id="repCount" class="rep-count">跟做進度 0 / 3 次</p><div id="repDots" class="dots" aria-hidden="true"><span></span><span></span><span></span></div></div><div class="bar" aria-hidden="true"><span id="repBar"></span></div><div class="stack"><button id="btnRep" class="btn btn-primary btn-xl" type="button">我做完一次</button><div class="inline-actions"><button id="btnPause" class="btn btn-secondary" type="button" aria-pressed="false"><span data-icon="pause"></span><span id="pauseLabel">休息一陣</span></button><button id="btnReplay" class="btn btn-secondary" type="button"><span data-icon="sound"></span>再聽口令</button></div></div></section>
+        <section class="panel stage-panel"><div class="panel-label"><span class="eyebrow">你嘅動作空間</span><span id="detectionMode" class="mode-badge">純跟做</span></div><p class="privacy"><span data-icon="shield"></span>畫面只留喺呢部機，唔會上傳亦唔會影相</p><div id="followBoard" class="follow-board"><div class="follow-stage"><p class="follow-kicker">右邊火柴人，幫你睇姿勢</p><div id="followStick" class="stick-wrap"></div><p id="phaseBig" class="phase-big">坐穩先，準備畫大圈</p></div><p class="helper-text">跟住左邊港仔慢慢做。純跟做按節奏計進度，唔代表已偵測到動作；亦可以撳「我做完一次」。</p></div><div id="cameraBoard" class="camera-board" hidden><div class="canvas-wrap"><canvas id="poseCanvas" width="640" height="480" aria-label="本地上半身骨架偵測畫面"></canvas><video id="cam" class="camera-source" playsinline muted></video><div id="cameraStick" class="stick-wrap stick-overlay"></div></div><p id="formHint" class="hint" aria-live="polite">坐正，上半身入到畫面就得。</p><p class="helper-text">右上火柴人跟住你郁，達標會亮起金色。只係動作輔助，唔代表醫療評估；鏡頭偵測可能有誤差。</p></div><div class="stack"><button id="btnCamera" class="btn btn-primary" type="button">一鍵開啟本地鏡頭</button><button id="btnFollow" class="btn btn-secondary is-on" type="button">唔開鏡頭純跟做</button><button id="btnMirror" class="btn btn-secondary" type="button" hidden>顯示鏡像畫面</button></div><p class="helper-text">撳一下先會問你借鏡頭。只睇膊頭、手肘、手腕同頭，雙腳遮住都唔影響。首次使用需要網絡下載偵測模型。</p></section></div>
     </section>
+
+    <section class="view" data-view="celebrate" id="view-celebrate" aria-labelledby="celebrateHeading"><div class="panel celebrate"><span class="eyebrow">今日嘅時間，有好好照顧自己</span><div id="cheerPanda" class="panda-wrap"></div><h1 id="celebrateHeading">做完喇，辛苦晒。</h1><p id="celebrateText" class="bubble static-bubble">四式都做完喇，坐定休息一陣，適量飲啖水。</p><div class="hero-actions"><button class="btn btn-primary btn-xl" type="button" data-go="cards">睇吓今日嘅小紀念<span data-icon="arrow"></span></button><button class="btn btn-secondary" type="button" data-go="home">返回主頁</button></div></div></section>
+
+    <section class="view" data-view="cards" id="view-cards" aria-labelledby="cardsHeading"><button class="btn back-btn" type="button" data-go="home"><span data-icon="back"></span>返回主頁</button><div class="page-heading split-heading"><div><span class="eyebrow">每一式，都值得記住</span><h1 id="cardsHeading">你嘅熊貓小收藏。</h1><p>完成一式，收低一張。撳一下已解鎖嘅卡，聽港仔講個小貼士。</p></div><p id="cardCount" class="count-pill">已解鎖 0 / 4 張</p></div><div id="cardGrid" class="card-grid"></div><div class="panel collection-note"><p><span data-icon="shield"></span>確定解鎖，冇抽卡、冇收費。做齊四式，就有金邊大合照。</p><div class="inline-actions"><button id="btnDemoUnlock" class="btn btn-secondary" type="button">一鍵體驗解鎖示範</button><button id="btnReset" class="btn btn-quiet" type="button">清空圖鑑紀錄</button></div></div></section>
+
+    <section class="view" data-view="mahjong" id="view-mahjong" aria-labelledby="mahjongHeading"><button class="btn back-btn" type="button" data-go="home"><span data-icon="back"></span>返回主頁</button><div class="page-heading"><span class="eyebrow">玩一陣，開心就夠</span><h1 id="mahjongHeading">開枱，配一對。</h1><p>揭開兩張一樣嘅麻雀牌，配成六對就完成。冇限時，唔使趕。</p></div><div class="panel game-panel mahjong-panel"><div class="game-toolbar"><span class="mode-badge">麻雀配對 · 六對大字牌</span><p id="mahjongStatus" class="status-line" aria-live="polite">慢慢揀，唔使趕。</p></div><div id="mahjongGrid" class="mahjong-grid"></div><div class="game-bottom"><p>呢個係記憶配對，唔係賭博麻雀。</p><button id="mjReset" class="btn btn-primary" type="button"><span data-icon="refresh"></span>再玩一次</button></div></div></section>
+
+    <section class="view" data-view="snake" id="view-snake" aria-labelledby="snakeHeading"><button class="btn back-btn" type="button" data-go="home"><span data-icon="back"></span>返回主頁</button><div class="page-heading"><span class="eyebrow">慢慢轉彎，開心前行</span><h1 id="snakeHeading">貪死蛇，食一口。</h1><p>撳大掣轉彎，食紅色果實加分。留意牆同自己嘅尾巴，想停就休息下。</p></div><div class="panel game-panel snake-layout"><div class="snake-stage"><canvas id="snakeCanvas" width="420" height="420" aria-label="貪死蛇遊戲畫面"></canvas></div><div class="snake-controls"><span class="mode-badge">輕鬆慢速 · 方向鍵都用得</span><p id="snakeStatus" class="status-line" aria-live="polite">撳「開始遊戲」就郁得。</p><div class="snake-pad"><span></span><button class="btn btn-secondary snake-btn" type="button" data-snake-dir="up" aria-label="向上"><span data-icon="up"></span>上</button><span></span><button class="btn btn-secondary snake-btn" type="button" data-snake-dir="left" aria-label="向左"><span data-icon="back"></span>左</button><span class="snake-center"><img src="./public/panda-face.png" alt="港仔"></span><button class="btn btn-secondary snake-btn" type="button" data-snake-dir="right" aria-label="向右"><span data-icon="arrow"></span>右</button><span></span><button class="btn btn-secondary snake-btn" type="button" data-snake-dir="down" aria-label="向下"><span data-icon="down"></span>下</button><span></span></div><div class="stack"><button id="snakeStart" class="btn btn-primary btn-xl" type="button">開始遊戲</button><button id="snakePause" class="btn btn-secondary" type="button" disabled>休息一陣</button></div><p class="helper-text">離開遊戲會自動停低，返回後可以再開新一局。</p></div></div></section>
   </main>
 
-  <footer class="site-footer">
-    <p>SilverMate AI 伴老智行・畫面同聲音都喺你部機度處理・只供日常舒展，並非醫療建議</p>
-    <p id="voiceLine">語音：優先廣東話 zh-HK</p>
-  </footer>
+  <footer class="site-footer"><div><span class="footer-brand">SilverMate AI<span>伴老智行</span></span><p>用粵語，陪你過好每一日。</p></div><div class="footer-notes"><p>鏡頭影像只喺本機處理 · 只供日常舒展，並非醫療建議</p><p id="voiceLine">語音：優先廣東話 zh-HK</p></div></footer>
   <div id="live" class="sr-only" aria-live="polite"></div>
-
-  <div id="careModal" class="modal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="careTitle">
-      <h2 id="careTitle">飲啖暖水啦</h2>
-      <p id="careText">老友記，是時候飲啖暖水啦。</p>
-      <div class="stack">
-        <button id="careHear" class="btn btn-secondary" type="button">再聽一次</button>
-        <button id="careOk" class="btn btn-primary btn-xl" type="button">知道喇，多謝港仔</button>
-      </div>
-    </div>
-  </div>
+  <div id="careModal" class="modal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="careTitle"><span class="modal-icon" data-icon="bell"></span><span class="eyebrow">港仔提提你</span><h2 id="careTitle">飲啖暖水啦</h2><p id="careText">老友記，飲啖水，休息一陣啦。</p><div class="stack"><button id="careHear" class="btn btn-secondary" type="button"><span data-icon="sound"></span>再聽一次</button><button id="careOk" class="btn btn-primary btn-xl" type="button">知道喇，多謝港仔</button></div></div></div>
   <noscript><p class="file-warn">請開啟瀏覽器嘅 JavaScript，先用到港仔熊貓。</p></noscript>
-  <script>
-    if (location.protocol === "file:") {
-      var warn = document.getElementById("fileWarn");
-      if (warn) warn.hidden = false;
-    }
-  </script>
+  <script>if (location.protocol === "file:") { var warn = document.getElementById("fileWarn"); if (warn) warn.hidden = false; }</script>
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>

@@ -32,19 +32,30 @@ export const CARDS = [
 function miniPanda(x, y, scale = 1) {
   return `
     <g transform="translate(${x} ${y}) scale(${scale})">
-      <ellipse cx="0" cy="-46" rx="16" ry="14" fill="#1B1B1B"/>
-      <ellipse cx="28" cy="-46" rx="16" ry="14" fill="#1B1B1B"/>
-      <ellipse cx="14" cy="-18" rx="26" ry="24" fill="#FFF8F0" stroke="#1C1915" stroke-width="1.6"/>
-      <ellipse cx="4" cy="-18" rx="8" ry="9" fill="#1B1B1B"/>
-      <ellipse cx="24" cy="-18" rx="8" ry="9" fill="#1B1B1B"/>
-      <circle cx="6" cy="-18" r="3" fill="#fff"/>
-      <circle cx="22" cy="-18" r="3" fill="#fff"/>
-      <ellipse cx="14" cy="-6" rx="4" ry="3" fill="#1B1B1B"/>
-      <path d="M8 0 Q14 6 20 0" fill="none" stroke="#1B1B1B" stroke-width="1.5" stroke-linecap="round"/>
-      <rect x="-8" y="8" width="44" height="36" rx="12" fill="#2E8B55" stroke="#1C1915" stroke-width="1.6"/>
-      <rect x="-8" y="28" width="44" height="5" fill="#D23B3B"/>
-      <rect x="-8" y="33" width="44" height="4" fill="#F7F4EE"/>
-      <rect x="-8" y="37" width="44" height="5" fill="#2C5FBF"/>
+      <ellipse cx="0" cy="-46" rx="16" ry="14" fill="#1D1D20" stroke="#1C1915" stroke-width="1.4"/>
+      <ellipse cx="28" cy="-46" rx="16" ry="14" fill="#1D1D20" stroke="#1C1915" stroke-width="1.4"/>
+      <ellipse cx="14" cy="-18" rx="26" ry="24" fill="#FFF9F0" stroke="#1C1915" stroke-width="1.6"/>
+      <ellipse cx="4" cy="-18" rx="8.5" ry="9.5" fill="#1D1D20" transform="rotate(-10 4 -18)"/>
+      <ellipse cx="24" cy="-18" rx="8.5" ry="9.5" fill="#1D1D20" transform="rotate(10 24 -18)"/>
+      <circle cx="6" cy="-19" r="3.2" fill="#fff"/>
+      <circle cx="22" cy="-19" r="3.2" fill="#fff"/>
+      <circle cx="7" cy="-19" r="1.5" fill="#1B1B1B"/>
+      <circle cx="21" cy="-19" r="1.5" fill="#1B1B1B"/>
+      <ellipse cx="14" cy="-6" rx="4.2" ry="3" fill="#1B1B1B"/>
+      <path d="M8 0 Q14 7 20 0 Q14 4 8 0 Z" fill="#1B1B1B"/>
+      <ellipse cx="14" cy="2" rx="3.4" ry="2" fill="#D96F6B"/>
+      <rect x="-8" y="8" width="44" height="36" rx="12" fill="#2F8557" stroke="#1C1915" stroke-width="1.6"/>
+      <path d="M-6 12 Q14 20 34 12" fill="none" stroke="#F3E2C0" stroke-width="3"/>
+      <g fill="#F7F1E4" stroke="#1C1915" stroke-width="1">
+        <circle cx="14" cy="19" r="2.6"/><circle cx="14" cy="25" r="2.6"/><circle cx="14" cy="31" r="2.6"/>
+      </g>
+      <rect x="-9" y="30" width="46" height="4.5" fill="#D23B3B"/>
+      <rect x="-9" y="34.5" width="46" height="3.5" fill="#F7F4EE"/>
+      <rect x="-9" y="38" width="46" height="4.5" fill="#2C5FBF"/>
+      <g fill="#F3E2C0" stroke="#1C1915" stroke-width="1">
+        <rect x="-12" y="16" width="8" height="16" rx="3"/>
+        <rect x="32" y="16" width="8" height="16" rx="3"/>
+      </g>
     </g>`;
 }
 

@@ -1,9 +1,11 @@
-import { CARE, CHATS, EXERCISES, GREETING, PHASES, PRAISES } from "./content.js";
+import { CARE, EXERCISES, PHASES, PRAISES } from "./content.js";
+import { createCompanion, getHomeGreeting } from "./companion.js";
 import { CARDS, cardFaces } from "./cards.js";
 import { chime } from "./chime.js";
-import { mountPanda, releasePanda, startPhase } from "./panda.js";
+import { createMahjong, createSnake } from "./games.js";
+import { clearStickLive, drawStickLive, mountAvatar, mountPanda, mountStick, pausePanda, releasePanda, startPhase } from "./panda.js";
 import { UPPER_LINKS, LM, createRepTracker, createSmoother } from "./pose.js";
-import { loadVoices, speak, stopSpeak, voiceLabel } from "./speech.js";
+import { isSpeechEnabled, loadVoices, setSpeechEnabled, speak, stopSpeak, voiceLabel } from "./speech.js";
 import { clearProgress, loadState, markDone, unlockAllDemo } from "./storage.js";
 
 const CARD_SRC = [
@@ -25,6 +27,49 @@ let session = null;
 let care = null;
 let resetArmed = false;
 let camGen = 0;
+let mahjong = null;
+let snakeGame = null;
+let companion = null;
+let careReturnFocus = null;
+
+const ICONS = {
+  arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+  back: '<path d="M19 12H5m6-6-6 6 6 6"/>',
+  up: '<path d="M12 19V5m-6 6 6-6 6 6"/>',
+  down: '<path d="M12 5v14m-6-6 6 6 6-6"/>',
+  sound: '<path d="m11 5-5 4H3v6h3l5 4V5Z"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+  activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  chat: '<path d="M21 11a8 8 0 0 1-8 8H7l-4 3v-7a8 8 0 0 1 8-12h2a8 8 0 0 1 8 8Z"/><path d="M8 10h8M8 14h5"/>',
+  shield: '<path d="m12 3 8 3v6c0 5-8 9-8 9S4 17 4 12V6l8-3Z"/><path d="m8 12 3 3 5-6"/>',
+  cards: '<rect x="7" y="3" width="14" height="18" rx="3"/><path d="M4 6H3v12a3 3 0 0 0 3 3m6-12h4m-4 4h4"/>',
+  tile: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6v6H9zm3-3v12"/>',
+  game: '<path d="M7 7h10a4 4 0 0 1 4 4v6a3 3 0 0 1-5 2l-2-2h-4l-2 2a3 3 0 0 1-5-2v-6a4 4 0 0 1 4-4Z"/><path d="M8 10v6m-3-3h6m5-2h.01m2 3h.01"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8 13h4"/>',
+  water: '<path d="M12 3C9 8 5 11 5 15a7 7 0 0 0 14 0c0-4-4-7-7-12Z"/><path d="M8 15a4 4 0 0 0 4 4"/>',
+  chair: '<path d="M6 13V3h12v10M4 13h16v5H4zm2 5v4m12-4v4"/>',
+  heart: '<path d="M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 4 0 9 8 15 8-6 12-11 8-15Z"/>',
+  pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14-5L3 9m0-6v6h6m-5 4a8 8 0 0 0 14 5l3-3m0 6v-6h-6"/>',
+};
+
+function decorateIcons() {
+  document.querySelectorAll("[data-icon]").forEach((node) => {
+    node.setAttribute("aria-hidden", "true");
+    node.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[node.dataset.icon] || ICONS.heart}</svg>`;
+  });
+}
+
+function renderPreferences() {
+  const on = isSpeechEnabled();
+  $("voiceToggle").setAttribute("aria-pressed", String(on));
+  $("voiceLabel").textContent = on ? "語音開" : "語音關";
+  $("voiceToggle").setAttribute("aria-label", on ? "關閉粵語朗讀" : "開啟粵語朗讀");
+  $("voiceLine").textContent = voiceLabel();
+  const large = document.body.classList.contains("large-text");
+  $("fontToggle").setAttribute("aria-pressed", String(large));
+  $("fontLabel").textContent = large ? "正常字" : "加大字";
+}
+
 const camera = {
   running: false,
   starting: false,
@@ -50,13 +95,22 @@ function say(text) {
 
 function showView(name) {
   if (currentView === "exercise" && name !== "exercise") teardownExercise();
+  if (currentView === "snake" && name !== "snake") snakeGame?.stop();
+  if (currentView !== name) stopSpeak();
   currentView = name;
   document.querySelectorAll(".view").forEach((view) => {
     view.classList.toggle("is-active", view.dataset.view === name);
   });
   if (name === "home") renderHome();
   if (name === "cards") renderCards();
-  window.scrollTo(0, 0);
+  if (name === "chat") companion?.enter();
+  document.querySelectorAll(".top-nav [data-go]").forEach((button) => {
+    const active = button.dataset.go === name || (button.dataset.go === "safety" && name === "exercise");
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  $("mainContent").focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 function renderHome() {
@@ -66,16 +120,19 @@ function renderHome() {
     .filter(Boolean);
   $("todayLine").textContent = names.length
     ? `今日完成咗：${names.join("、")}`
-    : "今日未開始，撳下面一齊做啦。";
+    : "未開始都唔緊要，準備好先嚟。";
   $("homeCards").textContent = `已解鎖圖鑑 ${state.cards.length} / 4 張`;
-  $("voiceLine").textContent = voiceLabel();
+  $("greetText").textContent = getHomeGreeting(names.length);
+  const hour = new Date().getHours();
+  $("timeGreeting").textContent = hour < 6 ? "夜喇，老友記，記得休息。" : hour < 12 ? "早晨呀，老友記。" : hour < 18 ? "午安呀，老友記。" : "晚上好呀，老友記。";
+  renderPreferences();
 }
 
 function renderCelebrate() {
   const state = loadState();
   $("celebrateText").textContent = state.cards.includes(4)
-    ? "四式都做完喇！金邊大合照解鎖咗。記得飲返杯暖水。"
-    : "今日練完喇，你真係好叻！記得飲返杯暖水。";
+    ? "今日四式做完，金邊大合照都收低咗。休息一陣，適量飲啖水。"
+    : "今日練完喇，辛苦晒。坐舒服啲，先休息一陣。";
 }
 
 function startCare(type) {
@@ -140,14 +197,23 @@ function openCare() {
   const item = CARE[care.type];
   $("careTitle").textContent = item.title;
   $("careText").textContent = item.text;
+  careReturnFocus = document.activeElement;
   $("careModal").hidden = false;
+  $("mainContent").inert = true;
+  document.querySelector(".site-header").inert = true;
+  document.body.style.overflow = "hidden";
   say(item.text);
   $("careOk").focus();
 }
 
 function closeCare() {
   $("careModal").hidden = true;
+  $("mainContent").inert = false;
+  document.querySelector(".site-header").inert = false;
+  document.body.style.overflow = "";
+  stopSpeak();
   clearCare();
+  careReturnFocus?.focus({ preventScroll: true });
 }
 
 function beginFromSafety() {
@@ -166,17 +232,29 @@ function startExercise(index) {
     reps: 0,
     camera: keepCamera,
     phaseStopped: false,
+    paused: false,
     concluded: false,
     lastRepAt: 0,
     tracker: createRepTracker(ex.id),
   };
   camera.smoother = createSmoother();
   $("coachPanda").classList.remove("is-good");
+  const coachCanvas = $("coachAvatar");
+  if (coachCanvas) coachCanvas.dataset.move = ex.move;
+  [["followStick", "stickFollow"], ["cameraStick", "stickCam"]].forEach(([wrapId, prefix]) => {
+    const wrap = $(wrapId);
+    wrap?.classList.remove("is-good");
+    const svg = wrap?.querySelector("svg");
+    if (svg) svg.dataset.move = ex.move;
+    clearStickLive(prefix);
+  });
   updateExerciseUI();
   setFormHint(HINTS.move);
+  $("pauseLabel").textContent = "休息一陣";
+  $("btnPause").setAttribute("aria-pressed", "false");
   schedulePhase(0);
   window.setTimeout(() => {
-    if (session && session.index === index && !session.concluded) say(ex.cue);
+    if (session && session.index === index && !session.concluded && !session.paused) say(ex.cue);
   }, 700);
 }
 
@@ -188,15 +266,45 @@ function schedulePhase(index) {
   $("exPhase").textContent = phase.text;
   $("phaseBig").textContent = phase.text;
   startPhase("coach", session.ex.move, phase.key, phase.ms);
-  session.phaseTimer = window.setTimeout(() => {
-    if (!session || session.phaseStopped) return;
-    if (phase.rep && !session.camera) addRep("auto");
-    if (session && !session.phaseStopped && session.reps < 3) schedulePhase(index + 1);
-  }, phase.ms);
+  startPhase("stickFollow", session.ex.move, phase.key, phase.ms);
+  startPhase("stickCam", session.ex.move, phase.key, phase.ms);
+  session.phaseIndex = index;
+  session.phaseEndsAt = performance.now() + phase.ms;
+  session.phaseTimer = window.setTimeout(finishPhase, phase.ms);
+}
+
+function finishPhase() {
+  if (!session || session.phaseStopped || session.paused) return;
+  const index = session.phaseIndex;
+  if (session.phase.rep && !session.camera) addRep("auto");
+  if (session && !session.phaseStopped && session.reps < 3) schedulePhase(index + 1);
+}
+
+function toggleExercisePause() {
+  if (!session || session.phaseStopped) return;
+  session.paused = !session.paused;
+  const paused = session.paused;
+  ["coach", "stickFollow", "stickCam"].forEach((prefix) => pausePanda(prefix, paused));
+  $("btnPause").setAttribute("aria-pressed", String(paused));
+  $("pauseLabel").textContent = paused ? "繼續慢慢做" : "休息一陣";
+  $("btnRep").disabled = paused;
+  if (paused) {
+    session.remaining = Math.max(0, session.phaseEndsAt - performance.now());
+    clearTimeout(session.phaseTimer);
+    stopSpeak();
+    $("exPhase").textContent = "休息緊，準備好先繼續。";
+    $("phaseBig").textContent = "坐舒服啲，唔使急。";
+  } else {
+    session.phaseEndsAt = performance.now() + session.remaining;
+    session.phaseTimer = window.setTimeout(finishPhase, session.remaining);
+    $("exPhase").textContent = session.phase.text;
+    $("phaseBig").textContent = session.phase.text;
+    session.tracker = createRepTracker(session.ex.id);
+  }
 }
 
 function addRep(source) {
-  if (!session || session.phaseStopped || session.reps >= 3) return;
+  if (!session || session.phaseStopped || session.paused || session.reps >= 3) return;
   const now = performance.now();
   if (source !== "auto" && now - session.lastRepAt < 700) return;
   if (source === "auto" && now - session.lastRepAt < 700) return;
@@ -204,9 +312,11 @@ function addRep(source) {
   session.reps += 1;
   chime();
   updateRepUI();
-  $("coachPanda").classList.add("is-good");
-  window.setTimeout(() => $("coachPanda")?.classList.remove("is-good"), 700);
-  say(PRAISES[(session.reps - 1) % PRAISES.length]);
+  ["coachPanda", "followStick", "cameraStick"].forEach((id) => $(id)?.classList.add("is-good"));
+  window.setTimeout(() => {
+    ["coachPanda", "followStick", "cameraStick"].forEach((id) => $(id)?.classList.remove("is-good"));
+  }, 700);
+  say(source === "camera" ? PRAISES[(session.reps - 1) % PRAISES.length] : ["完成一次喇，照自己舒服嘅幅度就好。", "慢慢嚟，記得呼吸。", "呢式做完，辛苦晒。"][session.reps - 1]);
   if (session.reps >= 3) {
     session.phaseStopped = true;
     clearTimeout(session.phaseTimer);
@@ -221,11 +331,11 @@ function concludeExercise() {
   markDone(session.ex.id);
   const last = index >= EXERCISES.length - 1;
   if (last) {
-    say("四式都做完喇，你真係好叻！記得飲返杯暖水。");
+    say("四式都做完喇，辛苦晒。坐定休息一陣，適量飲啖水。");
     const state = loadState();
     $("celebrateText").textContent = state.cards.includes(4)
-      ? "四式都做完喇！金邊大合照解鎖咗。記得飲返杯暖水。"
-      : "今日練完喇，你真係好叻！記得飲返杯暖水。";
+      ? "今日四式做完，金邊大合照都收低咗。休息一陣，適量飲啖水。"
+      : "今日練完喇，辛苦晒。坐舒服啲，先休息一陣。";
     showView("celebrate");
     return;
   }
@@ -252,7 +362,8 @@ function updateExerciseUI() {
 
 function updateRepUI() {
   const reps = session?.reps || 0;
-  $("repCount").textContent = `完成 ${reps} / 3 次`;
+  $("repCount").textContent = `${session?.camera ? "偵測完成" : "跟做進度"} ${reps} / 3 次`;
+  $("btnRep").disabled = Boolean(session?.paused || reps >= 3);
   $("repBar").style.width = `${(reps / 3) * 100}%`;
   document.querySelectorAll("#repDots span").forEach((dot, i) => {
     dot.classList.toggle("is-on", i < reps);
@@ -270,6 +381,9 @@ function updateCameraButtons() {
   $("btnMirror").textContent = camera.showVideo ? "只顯示骨架" : "顯示鏡像畫面";
   $("followBoard").hidden = on;
   $("cameraBoard").hidden = !on;
+  $("btnRep").hidden = on;
+  $("detectionMode").textContent = on ? "本機動作偵測" : "純跟做";
+  updateRepUI();
 }
 
 function setFormHint(text) {
@@ -280,6 +394,8 @@ function teardownExercise() {
   clearTimeout(session?.phaseTimer);
   clearTimeout(session?.nextTimer);
   releasePanda("coach");
+  releasePanda("stickFollow");
+  releasePanda("stickCam");
   stopCamera();
   session = null;
 }
@@ -319,6 +435,7 @@ async function startCamera() {
         camera.landmarker = await vision.PoseLandmarker.createFromOptions(files, options("CPU"));
       }
     }
+    if (gen !== camGen || currentView !== "exercise") return;
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
       video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
@@ -355,6 +472,7 @@ function stopCamera() {
   }
   const video = $("cam");
   if (video) video.srcObject = null;
+  clearStickLive("stickCam");
   if (session) session.camera = false;
 }
 
@@ -371,14 +489,20 @@ function loopCamera() {
       landmarks = null;
     }
     const smooth = camera.smoother(landmarks);
-    if (session?.camera && session.tracker) {
+    if (session?.camera && session.tracker && !session.paused) {
       const judged = session.tracker.update(smooth, performance.now());
       if (judged.justCompleted) addRep("camera");
       $("coachPanda").classList.toggle("is-good", Boolean(judged.goodForm));
+      $("followStick").classList.toggle("is-good", Boolean(judged.goodForm));
+      $("cameraStick").classList.toggle("is-good", Boolean(judged.goodForm));
       setFormHint(HINTS[judged.hint] || HINTS.move);
       drawPose(smooth, judged.goodForm);
+      if (smooth) drawStickLive("stickCam", smooth);
+      else clearStickLive("stickCam");
     } else {
       drawPose(smooth, false);
+      if (smooth) drawStickLive("stickCam", smooth);
+      else clearStickLive("stickCam");
     }
   }
   requestAnimationFrame(loopCamera);
@@ -397,7 +521,7 @@ function drawPose(landmarks, good) {
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = "#EFE2CF";
+  ctx.fillStyle = "#F3F5EE";
   ctx.fillRect(0, 0, w, h);
   if (camera.showVideo && $("cam").readyState >= 2) {
     ctx.save();
@@ -520,11 +644,40 @@ function restoreCare() {
 }
 
 function init() {
+  decorateIcons();
+  try { document.body.classList.toggle("large-text", localStorage.getItem("silvermate-large-text") === "on"); } catch { /* Optional preference. */ }
   loadVoices();
+  renderPreferences();
+  $("fontToggle").addEventListener("click", () => {
+    const large = document.body.classList.toggle("large-text");
+    try { localStorage.setItem("silvermate-large-text", large ? "on" : "off"); } catch { /* Optional preference. */ }
+    renderPreferences();
+  });
+  $("voiceToggle").addEventListener("click", () => {
+    setSpeechEnabled(!isSpeechEnabled());
+    renderPreferences();
+    if (isSpeechEnabled()) say("好呀，語音開咗。你想聽邊句，撳一下就得。");
+  });
+  window.addEventListener("silvermate-speech", (event) => {
+    $("chatPresence").textContent = event.detail.state === "speaking" ? "港仔講緊，文字都喺下面" : event.detail.state === "unavailable" ? "未搵到粵語聲線，先睇文字都得" : "唔使急住答，慢慢嚟";
+  });
   mountPanda($("homePanda"), "home");
-  mountPanda($("coachPanda"), "coach");
+  mountAvatar($("coachAvatar"), "coach", "./public/panda-avatar-body.png");
   mountPanda($("cheerPanda"), "cheer");
-  $("greetText").textContent = GREETING;
+  mountStick($("followStick"), "stickFollow");
+  mountStick($("cameraStick"), "stickCam");
+  mahjong = createMahjong($("mahjongGrid"), $("mahjongStatus"), say);
+  $("mjReset").addEventListener("click", () => {
+    mahjong.reset();
+    say("新一局開始，慢慢配對啦。");
+  });
+  snakeGame = createSnake($("snakeCanvas"), $("snakeStatus"), $("snakeStart"), say);
+  $("snakePause").addEventListener("click", () => snakeGame.togglePause());
+  companion = createCompanion({
+    thread: $("chatThread"), choices: $("chatChoices"), prompt: $("chatPrompt"),
+    form: $("chatForm"), input: $("chatInput"), replay: $("chatReplay"),
+    notify: speak, navigate: showView, getProgress: () => loadState().today.completed.length,
+  });
 
   document.querySelectorAll("[data-go]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -534,14 +687,7 @@ function init() {
     });
   });
 
-  $("greetBtn").addEventListener("click", () => say(GREETING));
-  document.querySelectorAll("[data-chat]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const item = CHATS[Number(button.dataset.chat)];
-      $("chatReply").textContent = item.reply;
-      say(item.reply);
-    });
-  });
+  $("greetBtn").addEventListener("click", () => say($("greetText").textContent));
   document.querySelectorAll("[data-care]").forEach((button) => {
     button.addEventListener("click", () => startCare(button.dataset.care));
   });
@@ -555,6 +701,7 @@ function init() {
   });
 
   $("btnBegin").addEventListener("click", beginFromSafety);
+  $("btnPause").addEventListener("click", toggleExercisePause);
   $("btnRep").addEventListener("click", () => addRep("manual"));
   $("btnReplay").addEventListener("click", () => {
     if (session) say(session.ex.cue);
@@ -613,6 +760,12 @@ function init() {
   document.addEventListener("visibilitychange", tickCare);
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !$("careModal").hidden) closeCare();
+    if (event.key === "Tab" && !$("careModal").hidden) {
+      const first = $("careHear");
+      const last = $("careOk");
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
   });
 
   restoreCare();
