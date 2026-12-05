@@ -18,7 +18,7 @@ const forbidden = [
 
 function walk(dir, acc = []) {
   for (const name of readdirSync(dir)) {
-    if (name === "node_modules" || name === "dist" || name === ".git") continue;
+    if (name === "node_modules" || name === "dist" || name === ".git" || name === "vendor") continue;
     const full = path.join(dir, name);
     if (statSync(full).isDirectory()) walk(full, acc);
     else if (/\.(html|css|js|mjs)$/.test(name)) acc.push(full);
@@ -78,7 +78,7 @@ if (!speech.includes('utter.rate = 0.85') || !speech.includes('utter.lang = "zh-
 const dist = path.join(root, "dist");
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
-for (const name of ["index.html", ".nojekyll", "css", "js", "public"]) {
+for (const name of ["index.html", ".nojekyll", "css", "js", "public", "vendor"]) {
   cpSync(path.join(root, name), path.join(dist, name), { recursive: true });
 }
 console.log("build ok -> dist/");

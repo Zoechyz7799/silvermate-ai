@@ -15,10 +15,21 @@ const CARD_SRC = [
   "./public/cards/card4.png",
 ];
 
-const MP_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21";
-const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm";
-const MODEL_URL =
-  "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+const VISION_SOURCES = [
+  {
+    bundle: "./vendor/tasks-vision/vision_bundle.mjs",
+    wasm: "./vendor/tasks-vision/wasm",
+    model: "./vendor/tasks-vision/pose_landmarker_lite.task",
+  },
+  {
+    bundle: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21",
+    wasm: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm",
+    model: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+  },
+];
+const VISION_TIMEOUT_MS = 10000;
+const VISION_LOADING = "鏡頭模型載入緊。載入唔到都可以直接唔開鏡頭跟住港仔做操。";
+const VISION_FAILED = "鏡頭模型暫時連唔到，你可以直接唔開鏡頭跟住港仔做操。";
 
 const $ = (id) => document.getElementById(id);
 
@@ -91,6 +102,52 @@ function say(text) {
   const live = $("live");
   if (live) live.textContent = text;
   speak(text);
+}
+
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("timeout")), ms);
+    Promise.resolve(promise).then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
+async function loadFromSource(source) {
+  const vision = await import(source.bundle);
+  const files = await vision.FilesetResolver.forVisionTasks(source.wasm);
+  const options = (delegate) => ({
+    baseOptions: { modelAssetPath: source.model, delegate },
+    runningMode: "VIDEO",
+    numPoses: 1,
+    minPoseDetectionConfidence: 0.4,
+    minPosePresenceConfidence: 0.4,
+    minTrackingConfidence: 0.4,
+  });
+  try {
+    return await vision.PoseLandmarker.createFromOptions(files, options("GPU"));
+  } catch {
+    return await vision.PoseLandmarker.createFromOptions(files, options("CPU"));
+  }
+}
+
+async function loadPoseLandmarker() {
+  let lastError = null;
+  for (const source of VISION_SOURCES) {
+    try {
+      return await withTimeout(loadFromSource(source), VISION_TIMEOUT_MS);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError || new Error("vision-unavailable");
 }
 
 function showView(name) {
@@ -416,25 +473,11 @@ async function startCamera() {
   const gen = ++camGen;
   camera.starting = true;
   updateCameraButtons();
-  setFormHint("載入緊動作偵測，請稍等一陣。畫面唔會離開呢部機。");
+  setFormHint(VISION_LOADING);
+  let modelReady = Boolean(camera.landmarker);
   try {
-    if (!camera.landmarker) {
-      const vision = await import(MP_URL);
-      const files = await vision.FilesetResolver.forVisionTasks(WASM_URL);
-      const options = (delegate) => ({
-        baseOptions: { modelAssetPath: MODEL_URL, delegate },
-        runningMode: "VIDEO",
-        numPoses: 1,
-        minPoseDetectionConfidence: 0.4,
-        minPosePresenceConfidence: 0.4,
-        minTrackingConfidence: 0.4,
-      });
-      try {
-        camera.landmarker = await vision.PoseLandmarker.createFromOptions(files, options("GPU"));
-      } catch {
-        camera.landmarker = await vision.PoseLandmarker.createFromOptions(files, options("CPU"));
-      }
-    }
+    if (!camera.landmarker) camera.landmarker = await loadPoseLandmarker();
+    modelReady = true;
     if (gen !== camGen || currentView !== "exercise") return;
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
@@ -455,8 +498,14 @@ async function startCamera() {
     requestAnimationFrame(loopCamera);
   } catch {
     if (session) session.camera = false;
-    say("鏡頭未開到。你可以繼續純跟做，一樣做得完。");
-    setFormHint("鏡頭未開到，而家用緊純跟做。");
+    if (!modelReady) {
+      camera.landmarker = null;
+      say(VISION_FAILED);
+      setFormHint(VISION_FAILED);
+    } else {
+      say("鏡頭未開到。你可以繼續純跟做，一樣做得完。");
+      setFormHint("鏡頭未開到，而家用緊純跟做。");
+    }
   } finally {
     camera.starting = false;
     updateCameraButtons();
@@ -659,8 +708,19 @@ function init() {
     if (isSpeechEnabled()) say("好呀，語音開咗。你想聽邊句，撳一下就得。");
   });
   window.addEventListener("silvermate-speech", (event) => {
-    $("chatPresence").textContent = event.detail.state === "speaking" ? "港仔講緊，文字都喺下面" : event.detail.state === "unavailable" ? "未搵到粵語聲線，先睇文字都得" : "唔使急住答，慢慢嚟";
+    if (event.detail.state === "unavailable") {
+      chime();
+      renderPreferences();
+      $("chatPresence").textContent = "呢部機未裝廣東話語音包，已自動切換為大字字幕＋柔和提示音模式";
+      return;
+    }
+    $("chatPresence").textContent = event.detail.state === "speaking" ? "港仔講緊，文字都喺下面" : "唔使急住答，慢慢嚟";
   });
+  window.addEventListener("silvermate-voices", renderPreferences);
+  document.addEventListener("pointerdown", () => {
+    loadVoices();
+    renderPreferences();
+  }, { once: true });
   mountPanda($("homePanda"), "home");
   mountAvatar($("coachAvatar"), "coach", "./public/panda-avatar-body.png");
   mountPanda($("cheerPanda"), "cheer");
