@@ -82,3 +82,68 @@ export function clearProgress() {
   memory = fresh();
   return saveState(memory);
 }
+
+const PROFILE_KEY = "silvermate-profile";
+export const DEFAULT_NAME = "老友記";
+
+export function cleanName(value) {
+  const text = String(value ?? "")
+    .replace(/[\u0000-\u001f\u007f<>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 12);
+  return text || DEFAULT_NAME;
+}
+
+export function loadProfile() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+    const care = raw?.care === "30" || raw?.care === "45" ? raw.care : "off";
+    return { name: cleanName(raw?.name), care };
+  } catch {
+    return { name: DEFAULT_NAME, care: "off" };
+  }
+}
+
+export function saveProfile(profile) {
+  const next = {
+    name: cleanName(profile?.name),
+    care: profile?.care === "30" || profile?.care === "45" ? profile.care : "off",
+  };
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+  } catch {
+    /* private mode: callers still receive the cleaned profile */
+  }
+  return next;
+}
+
+export function applyUrlProfile() {
+  const params = new URLSearchParams(location.search);
+  const current = loadProfile();
+  let changed = false;
+  if (params.has("name")) {
+    current.name = cleanName(params.get("name"));
+    changed = true;
+  }
+  if (params.has("care")) {
+    const care = params.get("care");
+    current.care = care === "30" || care === "45" ? care : "off";
+    changed = true;
+  }
+  return changed ? saveProfile(current) : current;
+}
+
+export function named(text) {
+  return String(text).replaceAll(DEFAULT_NAME, loadProfile().name);
+}
+
+export function familyUrl(name, care) {
+  const url = new URL(location.href);
+  url.hash = "";
+  const params = new URLSearchParams();
+  params.set("name", cleanName(name));
+  if (care === "30" || care === "45") params.set("care", care);
+  url.search = params.toString();
+  return url.toString();
+}

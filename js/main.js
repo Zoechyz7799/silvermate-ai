@@ -6,7 +6,7 @@ import { createMahjong } from "./games.js";
 import { clearStickLive, drawStickLive, mountAvatar, mountPanda, mountStick, pausePanda, releasePanda, startPhase } from "./panda.js";
 import { UPPER_LINKS, LM, createRepTracker, createSmoother } from "./pose.js";
 import { isSpeechEnabled, loadVoices, setSpeechEnabled, speak, stopSpeak, voiceLabel } from "./speech.js";
-import { clearProgress, loadState, markDone, unlockAllDemo } from "./storage.js";
+import { applyUrlProfile, clearProgress, familyUrl, loadProfile, loadState, markDone, named, saveProfile, unlockAllDemo } from "./storage.js";
 
 const CARD_SRC = [
   "./public/cards/card1.png",
@@ -179,7 +179,15 @@ function renderHome() {
   $("homeCards").textContent = `已解鎖圖鑑 ${state.cards.length} / 4 張`;
   $("greetText").textContent = getHomeGreeting(names.length);
   const hour = new Date().getHours();
-  $("timeGreeting").textContent = hour < 6 ? "夜喇，老友記，記得休息。" : hour < 12 ? "早晨呀，老友記。" : hour < 18 ? "午安呀，老友記。" : "晚上好呀，老友記。";
+  $("timeGreeting").textContent = named(hour < 6 ? "夜喇，老友記，記得休息。" : hour < 12 ? "早晨呀，老友記。" : hour < 18 ? "午安呀，老友記。" : "晚上好呀，老友記。");
+  const report = named("阿女／阿仔，老友記今日跟住港仔熊貓做完坐式操，飲咗水，身體好精神！🐼");
+  $("btnWhatsapp").href = `https://wa.me/?text=${encodeURIComponent(report)}`;
+  const picked = loadProfile().care;
+  document.querySelectorAll("[data-care]").forEach((button) => {
+    const on = (picked === "30" && button.dataset.care === "water") || (picked === "45" && button.dataset.care === "move");
+    button.classList.toggle("is-on", on);
+    button.setAttribute("aria-pressed", String(on));
+  });
   renderPreferences();
 }
 
@@ -251,13 +259,13 @@ function openCare() {
   if (!care) return;
   const item = CARE[care.type];
   $("careTitle").textContent = item.title;
-  $("careText").textContent = item.text;
+  $("careText").textContent = named(item.text);
   careReturnFocus = document.activeElement;
   $("careModal").hidden = false;
   $("mainContent").inert = true;
   document.querySelector(".site-header").inert = true;
   document.body.style.overflow = "hidden";
-  say(item.text);
+  say(named(item.text));
   $("careOk").focus();
 }
 
@@ -690,7 +698,52 @@ function restoreCare() {
   renderCare();
 }
 
+function draftFamilyUrl() {
+  const care = document.querySelector("#linkForm input[name='care']:checked")?.value || "off";
+  return familyUrl($("elderName").value, care);
+}
+
+function refreshFamilyDraft() {
+  const url = draftFamilyUrl();
+  $("linkOutput").value = url;
+  const share = `開呢條連結，港仔就會叫你個名：\n${url}`;
+  $("linkShare").href = `https://wa.me/?text=${encodeURIComponent(share)}`;
+}
+
+function openFamilyLink() {
+  const profile = loadProfile();
+  $("elderName").value = profile.name;
+  const picked = profile.care === "30" || profile.care === "45" ? profile.care : "off";
+  const radio = document.querySelector(`#linkForm input[name='care'][value='${picked}']`);
+  if (radio) radio.checked = true;
+  refreshFamilyDraft();
+  $("linkStatus").textContent = "填好稱呼同提醒，條連結會即時更新。";
+  $("linkModal").hidden = false;
+  $("mainContent").inert = true;
+  document.querySelector(".site-header").inert = true;
+  document.querySelector(".site-footer").inert = true;
+  document.body.style.overflow = "hidden";
+  $("elderName").focus();
+}
+
+function closeFamilyLink() {
+  $("linkModal").hidden = true;
+  $("mainContent").inert = false;
+  document.querySelector(".site-header").inert = false;
+  document.querySelector(".site-footer").inert = false;
+  document.body.style.overflow = "";
+  $("btnFamilyLink").focus();
+}
+
+function applyFamilyDraft() {
+  const care = document.querySelector("#linkForm input[name='care']:checked")?.value || "off";
+  saveProfile({ name: $("elderName").value, care });
+  refreshFamilyDraft();
+  renderHome();
+}
+
 function init() {
+  applyUrlProfile();
   decorateIcons();
   try { document.body.classList.toggle("large-text", localStorage.getItem("silvermate-large-text") === "on"); } catch { /* Optional preference. */ }
   loadVoices();
@@ -754,7 +807,7 @@ function init() {
   });
   $("careOk").addEventListener("click", closeCare);
   $("careHear").addEventListener("click", () => {
-    if (care) say(CARE[care.type].text);
+    if (care) say(named(CARE[care.type].text));
   });
 
   $("btnBegin").addEventListener("click", beginFromSafety);
@@ -789,6 +842,26 @@ function init() {
   });
 
   $("cardGrid").addEventListener("click", onCardClick);
+  $("btnFamilyLink").addEventListener("click", openFamilyLink);
+  $("linkForm").addEventListener("input", applyFamilyDraft);
+  $("linkForm").addEventListener("submit", (event) => event.preventDefault());
+  $("linkCopy").addEventListener("click", async () => {
+    const url = draftFamilyUrl();
+    applyFamilyDraft();
+    try {
+      await navigator.clipboard.writeText(url);
+      $("linkStatus").textContent = "連結複製咗，可以傳俾屋企人。";
+    } catch {
+      $("linkOutput").focus();
+      $("linkOutput").select();
+      $("linkStatus").textContent = "呢部機未複製到，長撳上面條連結就可以複製。";
+    }
+  });
+  $("linkClose").addEventListener("click", closeFamilyLink);
+  $("linkModal").addEventListener("click", (event) => {
+    if (event.target === $("linkModal")) closeFamilyLink();
+  });
+
   $("btnDemoUnlock").addEventListener("click", () => {
     unlockAllDemo();
     renderCards();
@@ -816,7 +889,14 @@ function init() {
   window.setInterval(tickCare, 250);
   document.addEventListener("visibilitychange", tickCare);
   window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !$("careModal").hidden) closeCare();
+    if (event.key === "Escape" && !$("linkModal").hidden) closeFamilyLink();
+    else if (event.key === "Escape" && !$("careModal").hidden) closeCare();
+    if (event.key === "Tab" && !$("linkModal").hidden) {
+      const first = $("elderName");
+      const last = $("linkClose");
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
     if (event.key === "Tab" && !$("careModal").hidden) {
       const first = $("careHear");
       const last = $("careOk");

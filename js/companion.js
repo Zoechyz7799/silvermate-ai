@@ -1,14 +1,15 @@
 // Local, rule-based Cantonese companionship. No network calls or persisted chat text.
+import { named } from "./storage.js";
 const choice = (label, intent = label, target = null) => ({ label, intent, target });
 const BASE = [choice("今日有啲攰", "tired"), choice("想搵人傾吓", "company"), choice("講啲開心嘢", "happy"), choice("好呀，一齊做操", "exercise")];
 const MORE = [choice("再傾一陣", "company"), choice("講個港仔小故事", "story"), choice("今日要注意啲咩", "safety"), choice("想玩陣健腦遊戲", "", "mahjong")];
 
 export function getHomeGreeting(completed = 0, hour = new Date().getHours()) {
   const time = hour < 6 ? "夜喇，唔使急住做嘢。" : hour < 12 ? "早晨呀，老友記。" : hour < 18 ? "午安呀，老友記。" : "晚安呀，老友記。";
-  if (completed === 4) return `${time}今日四式做完喇，辛苦晒。想坐低傾兩句，定係睇吓你嘅熊貓卡？`;
-  if (completed > 0) return `${time}今日已經郁過，幾好呀。仲想慢慢做，定係休息下傾兩句？你話事。`;
-  if (hour < 6 || hour >= 22) return `${time}想傾兩句，我喺呢度；攰嘅話，早啲休息都好。`;
-  return `${time}今日想郁一郁膊頭，定係坐低傾兩句？唔使趕，你話事。`;
+  if (completed === 4) return named(`${time}今日四式做完喇，辛苦晒。想坐低傾兩句，定係睇吓你嘅熊貓卡？`);
+  if (completed > 0) return named(`${time}今日已經郁過，幾好呀。仲想慢慢做，定係休息下傾兩句？你話事。`);
+  if (hour < 6 || hour >= 22) return named(`${time}想傾兩句，我喺呢度；攰嘅話，早啲休息都好。`);
+  return named("老友記，你好呀！今日想郁下，定係坐低傾兩句？你話事。");
 }
 
 export function createCompanion({ thread, choices, prompt, form, input, replay, notify, navigate, getProgress }) {
@@ -149,7 +150,7 @@ export function createCompanion({ thread, choices, prompt, form, input, replay, 
         deliver("好呀，今日先傾到呢度。照顧好自己，攰就休息，得閒再嚟。", [choice("返回主頁", "", "home"), choice("仲想傾兩句", "company")]);
         break;
       case "hello":
-        deliver("你好呀，老友記。唔使諗好晒先講，揀一句近況就得。\n今日精神點呀？", BASE);
+        deliver(named("你好呀，老友記。唔使諗好晒先講，揀一句近況就得。\n今日精神點呀？"), BASE);
         break;
       case "repair":
         deliver("唔好意思，頭先未接得啱你意思。你唔使遷就我。\n我只識部分日常短句，你可以講短啲，或者揀一個下面嘅話題，我重新接住。", BASE);
@@ -171,7 +172,7 @@ export function createCompanion({ thread, choices, prompt, form, input, replay, 
     enter() {
       if (started) return;
       started = true;
-      lastReply = "老友記，我係港仔。今日有咩想講？開心事、煩心事，或者想坐低傾吓都得。\n唔想打字就揀下面一句，慢慢嚟。";
+      lastReply = named("老友記，我係港仔。今日有咩想講？開心事、煩心事，或者想坐低傾吓都得。\n唔想打字就揀下面一句，慢慢嚟。");
       append("assistant", lastReply);
       showChoices(BASE, "今日嘅你，想點樣過？");
     },
